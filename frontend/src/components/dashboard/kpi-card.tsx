@@ -2,13 +2,14 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { type LucideIcon } from 'lucide-react'
+import { type KPICardVariant } from '@/lib/financial-types'
 
 interface KPICardProps {
   label: string
   value: string
   helperText: string
   icon: LucideIcon
-  variant: 'income' | 'outcome' | 'profit' | 'profitPercent'
+  variant: KPICardVariant
   loading?: boolean
 }
 
