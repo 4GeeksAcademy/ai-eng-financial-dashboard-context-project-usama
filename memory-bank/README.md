@@ -1,6 +1,6 @@
 # Memory Bank Index
 
-This directory contains comprehensive project documentation for the Financial Metrics Dashboard. Use this as your starting point for understanding the project.
+This directory contains project documentation for the Financial Metrics Dashboard. The current implementation is a mock-data demo; see [Current Project Status](./PROJECT_OVERVIEW.md#estado-actual-del-proyecto) for implemented features, limitations, and unverified items.
 
 ## 📚 Documentation Guide
 
@@ -88,7 +88,7 @@ Start here in this order:
 - Learning how to build new components
 - Understanding data transformations
 - Learning styling approach
-- Component testing patterns
+- Utility testing patterns
 
 **Length:** ~8.7KB
 

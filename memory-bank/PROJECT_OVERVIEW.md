@@ -1,10 +1,19 @@
 # Financial Metrics Dashboard - Project Overview
 
 ## Project Purpose
-A comprehensive financial metrics dashboard that provides real-time visualization and analysis of business financial data with support for multiple business types (B2B and B2C) and income/outcome categorization.
+A financial metrics dashboard for visualizing demo financial data, including B2B and B2C movements categorized as income or outcome. The dashboard fetches data once on load.
 
 ## Project Description
-The Financial Metrics Dashboard is a full-stack application built for analyzing financial movements, calculating key performance indicators (KPIs), detecting spending anomalies, and comparing financial periods. It uses mock data generation with 360 financial movements across a full year for demonstration purposes.
+The Financial Metrics Dashboard is a full-stack demo that calculates key performance indicators (KPIs). Its API also supports spending anomaly detection and period comparisons. It generates 360 mock movements across 12 months.
+
+## Estado actual del proyecto
+
+- **Implemented**: The dashboard fetches `/api/metrics` on load, displays four KPIs and two monthly charts, and shows loading and fetch-error states.
+- **Implemented in the API**: Movement filters, B2B/B2C endpoints, facets, summaries, top categories, comparisons, and spending alerts. The dashboard does not expose controls for these features.
+- **Demo data**: The backend generates mock data for each request; there is no persistence. The seed fixes random choices for a given date when generation is not interrupted by other uses of the global random generator; generated years depend on the current date.
+- **Known limitation**: The dashboard header always says `2024 - Full Year`, independently of the generated dates.
+- **Not implemented**: Automatic data refresh, authentication, and a database-backed data source.
+- **Not verified**: Current test results, coverage percentage, and production readiness. Existing tests cover frontend utilities and backend endpoints; no frontend component tests are present.
 
 ---
 
@@ -68,7 +77,6 @@ The Financial Metrics Dashboard is a full-stack application built for analyzing 
 │   │   ├── App.tsx                  # Main app component with data fetching
 │   │   ├── main.tsx
 │   │   ├── index.css
-│   │   └── vite-env.d.ts
 │   ├── package.json
 │   ├── vite.config.ts               # Vite config with proxy and tailwind
 │   ├── eslint.config.js
@@ -82,7 +90,7 @@ The Financial Metrics Dashboard is a full-stack application built for analyzing 
 │   │   └── __init__.py
 │   ├── tests/
 │   │   ├── conftest.py
-│   │   └── test_routes.py           # Comprehensive endpoint tests
+│   │   └── test_routes.py           # Endpoint tests
 │   ├── requirements.txt
 │   ├── Dockerfile
 │   └── .venv/ (not in repo)
@@ -165,7 +173,7 @@ interface MonthlyDataPoint {
 1. **Mock Data Generation**
    - Generates 360 movements across 12 months (seed=42 for consistency)
    - Random income/outcome distribution (45-70% income probability)
-   - Business type split: 55% B2B, 45% B2C
+   - Business type probabilities: 55% B2B, 45% B2C; actual counts can differ
 
 2. **API Endpoints**
    - `GET /health`: Health check
@@ -184,7 +192,7 @@ interface MonthlyDataPoint {
    - `operation_type`: Filter by income or outcome
    - `business_type`: Filter by B2B or B2C
    - `group_by`: Summarization granularity (day/week/month)
-   - `limit`: Pagination limit for top categories
+   - `limit`: Maximum number of top categories returned
    - `threshold`: Anomaly detection sensitivity
 
 ---
@@ -202,7 +210,7 @@ docker compose up --build
 - API Documentation: http://localhost:8000/docs
 
 ### Environment Configuration
-- Frontend uses Vite proxy for `/api` by default (points to `http://backend:8000`)
+- Frontend uses Vite proxy for `/api` by default (points to `http://backend:8000`, the Docker Compose service name). Running Vite outside Compose requires a reachable backend URL or a proxy configuration change.
 - To override backend URL, copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_BASE_URL`
 - Backend CORS is open to all origins in development
 
@@ -230,7 +238,7 @@ pytest --cov=app         # Coverage report
 ## Code Conventions
 
 ### Frontend
-- **Language**: TypeScript with strict type checking
+- **Language**: TypeScript with unused-code and switch fallthrough checks; `strict` is not enabled
 - **Component Structure**: Functional components with hooks
 - **File Naming**: kebab-case for files (e.g., `income-outcome-chart.tsx`)
 - **Component Props**: Defined with explicit interfaces ending in `Props`
@@ -255,14 +263,14 @@ pytest --cov=app         # Coverage report
 
 ### Frontend
 - Unit tests for utility functions (financial-utils.test.ts)
-- Component testing with Vitest
-- Coverage target tracked with @vitest/coverage-v8
+- No component tests are present
+- Coverage reporting is available through @vitest/coverage-v8; no coverage target is configured
 
 ### Backend
 - Endpoint integration tests using TestClient
 - Tests verify filtering, aggregation, and data integrity
-- Tests use consistent seed (42) for reproducible data
-- Comprehensive test coverage includes edge cases and filter combinations
+- Tests use seed 42 for mock data, whose dates also depend on the current date
+- Tests include some edge cases and filter combinations; coverage has not been measured here
 
 ---
 

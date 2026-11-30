@@ -46,8 +46,9 @@ App (Root)
 - **API Base URL**: Uses `VITE_API_BASE_URL` env var or empty string (uses proxy)
 
 #### `DashboardHeader` Component
-- **Props**: `period: string`
+- **Props**: `period?: string`
 - **Purpose**: Displays title and period information at the top
+- **Current limitation**: `App` passes the fixed label `2024 - Full Year`, not a period derived from the API data
 - **Styling**: Responsive heading with appropriate spacing
 
 #### `KPIRow` Component
@@ -113,7 +114,7 @@ App (Root)
 #### `Skeleton` Component
 - **Purpose**: Loading placeholder (accessibility + UX)
 - **Used for**: KPI cards while loading, chart areas while loading
-- **Styling**: Animated shimmer effect
+- **Styling**: Animated pulse effect
 
 ### Utility Functions (`lib/`)
 
@@ -240,7 +241,8 @@ App
 - KPI computation correctness
 - Monthly data aggregation
 - Currency/percentage formatting
-- Edge cases (zero income, negative profit, etc.)
+- Zero income handling
+- No component tests or coverage threshold are configured
 
 ## Development Patterns
 
@@ -278,10 +280,11 @@ App
 - Changes origin to avoid CORS issues
 - Local development: browser sends requests to `http://localhost:5173/api`
 - Vite dev server proxies to `http://backend:8000`
+- `backend` is the Compose service name; outside Compose, configure a reachable API base URL or change the proxy target
 
 ## Accessibility Considerations
 - Semantic HTML: `<main>`, `<section>` elements
 - ARIA Labels: `aria-label` on chart sections
 - Keyboard Navigation: Supported through native browser behavior
-- Color Contrast: Tailwind dark mode ensures readability
+- Color Contrast: Dark theme is configured; contrast has not been verified here
 - Skip Links: Can be added if needed

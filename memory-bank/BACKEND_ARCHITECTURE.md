@@ -40,7 +40,7 @@ backend/
 #### `app/routes.py`
 - **Purpose**: All API endpoints and business logic
 - **Organization**: Models first, then helper functions, then endpoints
-- **Data Processing**: Procedural approach with pure functions
+- **Data Processing**: Procedural approach with filtering and aggregation helpers; data generation uses the current date and global random state
 
 ### Data Models (Pydantic)
 
@@ -121,8 +121,8 @@ class MetricsAlert(BaseModel):
 - Generates 360 movements across 12 months
 - Each month: 30 random movements
 - Income probability varies by month (45-70%)
-- Business type: 55% B2B, 45% B2C
-- Seed parameter ensures reproducibility
+- Business type probabilities: 55% B2B, 45% B2C; actual counts can differ
+- Seed fixes random choices when generation is not interrupted by other uses of global random state; generated years also depend on the current date
 - Returns movements sorted by date
 
 #### Filtering
@@ -142,8 +142,8 @@ class MetricsAlert(BaseModel):
 #### Aggregation
 **`build_metrics_facets(movements) -> MetricsFacets`**
 - Extracts unique values from movements
-- Builds filter options UI
-- Assumes chronological order
+- Provides filter options for API clients; the current dashboard has no filter controls
+- Sorts movements before finding the date range
 
 **`summarize_movements(movements, group_by) -> list[MetricsSummaryItem]`**
 - Groups by day/week/month
@@ -162,8 +162,7 @@ class MetricsAlert(BaseModel):
 - Simple aggregation: sum(income) - sum(outcome)
 
 **`detect_outcome_alerts(summary, threshold) -> list[MetricsAlert]`**
-- Sliding window anomaly detection
-- Compares each period's outcome to baseline of previous periods
+- Compares each period's outcome to the average of all previous periods
 - `increase_ratio = (current_outcome - baseline) / baseline`
 - Triggers when ratio > threshold
 - Returns list of alerts
@@ -276,7 +275,7 @@ Return 200 OK with JSON body
 
 #### Test File: `tests/test_routes.py`
 - Uses `TestClient` from FastAPI/httpx
-- Comprehensive endpoint coverage
+- Tests exercise each endpoint; coverage has not been measured here
 - Tests verify:
   - Endpoint accessibility (200 status)
   - Response schema (fields, types)
@@ -349,7 +348,7 @@ OUTCOME_CATEGORIES = ["suppliers", "operational", "administrative", "others"]
 ### Database
 - Currently using in-memory mock data generation
 - No persistence between requests
-- Same seed ensures consistent data for all requests
+- Dates change as the current month or year changes; concurrent uses of the global random generator can also affect reproducibility
 
 ## Extending the Backend
 

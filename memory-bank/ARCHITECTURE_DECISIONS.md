@@ -54,7 +54,7 @@ This document explains the overall architecture, design decisions, and patterns 
 ```
 App (data fetching, state orchestration)
 ├─ DashboardHeader (static period display)
-├─ ErrorBoundary (error display)
+├─ Conditional error message
 ├─ KPIRow (grid container)
 │  ├─ KPICard (income)
 │  ├─ KPICard (outcome)
@@ -154,7 +154,7 @@ return result
 
 ### Why Mock Data with Consistent Seed?
 - **Development**: No database needed for local development
-- **Testing**: Reproducible results (seed=42 always generates same data)
+- **Testing**: Seed 42 fixes random choices when global random state is not changed concurrently; generated years also depend on the current date
 - **Demo**: Shows realistic financial patterns
 - **Future**: Easy to replace with real database queries
 
@@ -183,11 +183,11 @@ return result
 - **Serialization**: Automatic JSON conversion
 - **IDE Support**: Type hints enable better IntelliSense
 
-### Why Pure Functions in Backend?
+### Backend Helper Functions
 - **Testability**: No external dependencies to mock
 - **Predictability**: Same input always produces same output
 - **Reusability**: Functions can be used in multiple contexts
-- **Parallelization**: No shared state to manage
+- **Limitation**: Mock generation uses the current date and global random state, so it is not a pure function
 
 ## Data Model Design
 
@@ -222,7 +222,7 @@ Different aggregation models serve different UI needs:
 
 ### Query Parameter Strategy
 - **Filtering**: `category`, `operation_type`, `business_type`
-- **Pagination**: `limit` for top-N results
+- **Result limit**: `limit` for top-N results, without pagination
 - **Grouping**: `group_by` for time-series aggregation
 - **Date Ranges**: `start_date`, `end_date` for temporal filtering
 - **Sensitivity**: `threshold` for anomaly detection configuration
@@ -258,7 +258,7 @@ Different aggregation models serve different UI needs:
 
 ### Backend State
 - **Stateless**: Each request generates fresh data
-- **Seed Consistency**: seed=42 ensures same data for reproducibility
+- **Seed Consistency**: seed=42 fixes random choices when global random state is not changed concurrently; dates also depend on the current date
 - **No Sessions**: Stateless REST API (can be deployed horizontally)
 
 ## Security Considerations
@@ -266,7 +266,7 @@ Different aggregation models serve different UI needs:
 ### CORS
 - **Development**: Allow all origins (`allow_origins=["*"]`)
 - **Production**: Restrict to specific domain
-- **Credentials**: Currently disabled in CORS but flag available
+- **Credentials**: `allow_credentials=True` is configured alongside wildcard origins
 
 ### Input Validation
 - **Pydantic**: Automatically validates all query parameters
@@ -282,14 +282,14 @@ Different aggregation models serve different UI needs:
 
 ### Frontend
 - **Component Memoization**: Can add React.memo for expensive renders
-- **Code Splitting**: Vite automatically splits on route boundaries
+- **Code Splitting**: No route-based splitting is configured in the current app
 - **Bundle Size**: Monitored through build output
-- **Performance**: Recharts can handle 1000+ data points efficiently
+- **Performance**: Chart performance has not been measured in this documentation
 
 ### Backend
 - **Stateless Design**: Easy to scale horizontally
 - **In-Memory Data**: Acceptable for demo (replace with DB for production)
-- **Seed Consistency**: seed=42 ensures consistent data across instances
+- **Seed Consistency**: Results depend on the current date and shared random state as well as the seed
 - **Query Performance**: Current filtering is O(n), acceptable for dataset size
 
 ## Testing Strategy
@@ -302,12 +302,11 @@ Different aggregation models serve different UI needs:
 ### Integration Tests
 - API endpoints tested end-to-end with TestClient
 - Verifies filtering, aggregation, and ordering
-- Uses same seed for reproducible results
+- Uses seed 42 for mock data; generated dates also depend on the current date
 
 ### Component Testing
-- Component-level logic tested (props, state changes)
-- Not testing Recharts rendering (trust library)
-- Loading states and error handling verified
+- No frontend component tests are present
+- Loading states, error handling, and Recharts rendering are not covered by the existing frontend tests
 
 ## Future Extension Points
 
@@ -322,7 +321,7 @@ Different aggregation models serve different UI needs:
 - Add permission checks in endpoints
 
 ### Real-time Updates
-- Replace polling with WebSocket
+- Add polling or WebSocket updates; the current dashboard fetches once on mount
 - Use same response models over WebSocket
 - Push updates when financial data changes
 
